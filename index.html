@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pakar Fiqih Hambali</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Amiri', serif; }
+    .nav-active { background-color: #001f3f; color: white; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-[#001f3f] to-[#00b4d8] min-h-screen text-white">
+
+<div class="flex h-screen">
+  <!-- Sidebar Biru Elegan -->
+  <div class="w-72 bg-[#001f3f] p-6 shadow-xl">
+    <h1 class="text-2xl font-bold text-center mb-8">🕌 Sistem Pakar<br>Fiqih Hambali</h1>
+    <nav class="space-y-2">
+      <button onclick="pilihBab(0)" class="w-full text-left nav-active px-5 py-3 rounded-xl flex items-center gap-3">Thaharah</button>
+      <button onclick="pilihBab(1)" class="w-full text-left px-5 py-3 rounded-xl flex items-center gap-3">Shalat</button>
+      <button onclick="pilihBab(2)" class="w-full text-left px-5 py-3 rounded-xl flex items-center gap-3">Zakat</button>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 p-8 overflow-auto" id="mainContent">
+    <h2 id="judulBab" class="text-3xl font-bold mb-6">Thaharah menurut Madzhab Hambali</h2>
+    
+    <div class="grid grid-cols-2 gap-4" id="gejalaList"></div>
+
+    <button onclick="prosesInference()" 
+            class="mt-8 w-full bg-[#00b4d8] hover:bg-[#00a8c8] py-4 rounded-2xl text-xl font-bold transition-all">
+      Dapatkan Hukum Fiqih
+    </button>
+
+    <div id="hasil" class="mt-8 hidden">
+      <div class="bg-white text-black p-8 rounded-3xl shadow-2xl">
+        <h3 class="text-2xl font-bold mb-4 text-[#001f3f]">Hasil Hukum:</h3>
+        <div id="isiHasil"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================== KNOWLEDGE BASE (dari Al-Mughni & Ar-Rawdh al-Murbi') ==================
+const knowledgeBase = [
+  // Bab 0: Thaharah
+  [
+    { kondisi: ["air kurang dari 2 qullah"], kesimpulan: "Tidak sah bersuci dengan air tersebut", ref: "Al-Mughni 1/50" },
+    { kondisi: ["tidak ada air", "ada debu bersih"], kesimpulan: "Boleh tayammum", ref: "Al-Mughni 1/120" },
+    { kondisi: ["air mutlak tersedia"], kesimpulan: "Wajib menggunakan air mutlak untuk wudhu", ref: "Ar-Rawdh al-Murbi' 1/45" }
+  ],
+  // Bab 1: Shalat
+  [
+    { kondisi: ["laki-laki", "mendengar adzan"], kesimpulan: "Shalat berjamaah di masjid adalah fardhu ain", ref: "Al-Mughni 2/180" },
+    { kondisi: ["perempuan"], kesimpulan: "Shalat berjamaah sunnah muakkad", ref: "Al-Mughni 2/185" },
+    { kondisi: ["tidak ada air", "sudah tayammum"], kesimpulan: "Shalat tetap sah", ref: "Al-Mughni 2/50" }
+  ],
+  // Bab 2: Zakat
+  [
+    { kondisi: ["nisab emas tercapai", "haul 1 tahun"], kesimpulan: "Wajib zakat emas 2,5%", ref: "Al-Mughni 4/300" },
+    { kondisi: ["tanaman", "nisab 5 wasq"], kesimpulan: "Wajib zakat 10% atau 5% tergantung pengairan", ref: "Al-Mughni 4/350" }
+  ]
+];
+
+let babAktif = 0;
+const gejalaSemua = {
+  0: ["air kurang dari 2 qullah", "tidak ada air", "ada debu bersih", "air mutlak tersedia"],
+  1: ["laki-laki", "mendengar adzan", "perempuan", "tidak ada air", "sudah tayammum"],
+  2: ["nisab emas tercapai", "haul 1 tahun", "tanaman", "nisab 5 wasq"]
+};
+
+function pilihBab(bab) {
+  babAktif = bab;
+  document.getElementById("judulBab").textContent = ["Thaharah", "Shalat", "Zakat"][bab] + " menurut Madzhab Hambali";
+  renderGejala();
+}
+
+function renderGejala() {
+  const container = document.getElementById("gejalaList");
+  container.innerHTML = "";
+  gejalaSemua[babAktif].forEach(g => {
+    const div = document.createElement("div");
+    div.className = "bg-white/10 backdrop-blur p-5 rounded-2xl flex items-center gap-3 hover:bg-white/20 transition-all";
+    div.innerHTML = `
+      <input type="checkbox" id="${g}" class="w-6 h-6 accent-[#00b4d8]">
+      <label for="${g}" class="cursor-pointer text-lg">${g}</label>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function prosesInference() {
+  const gejalaTerpilih = [];
+  document.querySelectorAll("#gejalaList input:checked").forEach(cb => {
+    gejalaTerpilih.push(cb.id);
+  });
+
+  let hasilHTML = "";
+  const rules = knowledgeBase[babAktif];
+  
+  rules.forEach(rule => {
+    const match = rule.kondisi.every(k => gejalaTerpilih.includes(k));
+    if (match) {
+      hasilHTML += `
+        <div class="mb-6 border-l-4 border-[#00b4d8] pl-4">
+          <p class="text-xl font-bold text-[#001f3f]">${rule.kesimpulan}</p>
+          <p class="text-sm text-gray-600 mt-2">Referensi: <strong>${rule.ref}</strong></p>
+        </div>`;
+    }
+  });
+
+  document.getElementById("isiHasil").innerHTML = hasilHTML || 
+    `<p class="text-red-600 font-bold">Tidak ada hukum yang cocok dengan gejala yang dipilih.<br>Silakan pilih lebih banyak gejala.</p>`;
+  
+  document.getElementById("hasil").classList.remove("hidden");
+}
+
+// Inisialisasi
+pilihBab(0);
+</script>
+</body>
+</html>
